@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hunt Dashboard">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>Hunting License Dashboard</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a1f;--mute:#6b7466;--line:#ddd8cc;--accent:#3d5a2b;--red:#b3261e;--amb:#a86a00;--grn:#2e6b34;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161a14;--card:#20261d;--ink:#e8ede4;--mute:#97a191;--line:#343c30;--accent:#8fb36f;--red:#ff8a80;--amb:#ffc266;--grn:#8fd49a}}
+:root[data-theme="dark"]{--bg:#161a14;--card:#20261d;--ink:#e8ede4;--mute:#97a191;--line:#343c30;--accent:#8fb36f;--red:#ff8a80;--amb:#ffc266;--grn:#8fd49a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 20px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:.78rem;color:var(--mute);margin-bottom:3px}
+input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+button{cursor:pointer;width:auto;background:var(--accent);color:#fff;border:0;font-weight:600}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stats{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.stat{flex:1;min-width:110px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stat b{font-size:1.5rem;display:block}
+.item{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.item h3{margin:0;font-size:1rem}
+.meta{color:var(--mute);font-size:.85rem}
+.badge{font-weight:700;font-size:.9rem;padding:4px 10px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.red{color:var(--red)}.amb{color:var(--amb)}.grn{color:var(--grn)}
+a{color:var(--accent)}
+.empty{text-align:center;color:var(--mute);padding:28px 8px}
+.x{background:transparent;color:var(--mute);border:0;padding:4px 8px;font-size:1.1rem}
+.note{font-size:.8rem;color:var(--mute)}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.ch{font-size:.7rem;color:var(--mute);text-align:center}
+.cc{min-height:64px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px;display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start}
+.cc.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.cc.blank{background:transparent;border:0}
+.cd{width:100%;font-size:.7rem;color:var(--mute)}
+.chip{font-size:.62rem;font-weight:700;padding:1px 4px;border-radius:4px;border:1px solid currentColor;text-decoration:none}
+main{padding-bottom:88px}
+.chip{color:#fff;border:0;display:inline-block;line-height:1.35;padding:1px 5px}
+.chip.op{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.38) 0 3px,transparent 3px 6px)}
+.cc{min-height:72px}
+.cc.t-red{background:color-mix(in srgb,var(--red) 20%,var(--card));border-color:var(--red)}
+.cc.t-amb{background:color-mix(in srgb,var(--amb) 22%,var(--card));border-color:var(--amb)}
+.cc.t-grn{background:color-mix(in srgb,var(--grn) 20%,var(--card));border-color:var(--grn)}
+.cc.t-blu{background:color-mix(in srgb,#2563eb 18%,var(--card));border-color:#2563eb}
+.cc[class*="t-"] .cd{font-weight:800;color:var(--ink);font-size:.8rem}
+.blu{color:#2563eb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .blu{color:#8ab4ff}}
+:root[data-theme="dark"] .blu{color:#8ab4ff}
+.leg{display:flex;flex-wrap:wrap;gap:6px 10px;margin:0 0 10px;font-size:.75rem;color:var(--mute)}
+.lg{display:inline-flex;align-items:center;gap:4px}
+.lg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.lg i.op{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.5) 0 3px,transparent 3px 6px)}
+.kt{font-size:.65rem;font-weight:800;padding:1px 6px;border-radius:4px;margin-right:6px;color:#fff;vertical-align:middle}
+.kt.o{background:#2563eb}.kt.d{background:#475569}
+.tkwrap{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:stretch;background:#0b1220;color:#e8edf7;border-top:2px solid #e11d48;padding-bottom:env(safe-area-inset-bottom,0px);font-size:13px}
+.tklab{flex:none;display:flex;align-items:center;gap:6px;background:#e11d48;color:#fff;font-weight:800;letter-spacing:.06em;padding:0 12px;font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.tkvp{flex:1;overflow:hidden;white-space:nowrap;padding:9px 0}
+.tkin{display:inline-block;animation:tkm 120s linear infinite}
+@keyframes tkm{to{transform:translateX(-50%)}}
+.tkwrap:hover .tkin{animation-play-state:paused}
+.tk{display:inline-block;margin-right:34px}
+.tk::after{content:"\2022";margin-left:34px;color:#64748b}
+.tg{color:#fff;border-radius:4px;padding:1px 6px;margin-right:6px;font-size:12px}
+.tkd{font-weight:800;font-size:11px;margin:0 4px 0 6px;padding:1px 5px;border-radius:3px;background:#334155}
+.tkd.u{background:#d97706;color:#111}.tkd.o{background:#2563eb}
+.tk i{color:#94a3b8;font-style:normal;margin-left:6px}
+@media (prefers-reduced-motion:reduce){.tkin{animation:none}.tkvp{overflow-x:auto}}
+.sd summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.sd summary::-webkit-details-marker{display:none}
+.sd ul{margin:8px 0;padding-left:20px}.sd li{margin:5px 0;font-size:.92rem}
+.prow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.prow .lab{font-weight:600}
+.hint{font-size:.75rem;color:var(--mute);font-weight:400}
+.pin{display:flex;gap:6px;align-items:center}
+input.pt{width:72px;text-align:center}
+input.nt{grid-column:1/-1}
+.cmp{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:8px}
+.cmp th,.cmp td{text-align:left;padding:6px;border-top:1px solid var(--line);vertical-align:top}
+.cmp th{color:var(--mute);font-weight:600}
+button.stat{font:inherit;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:400;width:auto}
+.stat.on{background:color-mix(in srgb,var(--grn) 18%,var(--card));border-color:var(--grn);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--grn) 28%,transparent)}}
+a.applybtn{background:var(--accent);color:var(--bg);padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:700;white-space:nowrap}
+.tkd.g{background:#16a34a;color:#fff}
+@media (prefers-reduced-motion:reduce){.stat.on{animation:none}}
+@media (max-width:700px){input,select,textarea{font-size:16px!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Hunting License Dashboard</h1>
+  <p class="sub">All your state licenses, applications, and deadlines in one place.</p>
+
+  <div class="stats">
+    <button type="button" class="stat" id="openTile" aria-expanded="false"><span class="meta">Applications open now</span><b id="sOver" class="grn">0</b></button>
+    <div class="stat"><span class="meta">Due in 30 days</span><b id="sSoon" class="amb">0</b></div>
+    <div class="stat"><span class="meta">Tracked</span><b id="sAll">0</b></div>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      <div><label for="state">State</label><select id="state"></select></div>
+      <div><label for="kind">Type</label>
+        <select id="kind"><option>License expires</option><option>Application deadline</option><option>Application opens</option><option>Draw results</option><option>Tag / permit expires</option><option>Other</option></select></div>
+      <div><label for="label">Label (species, unit…)</label><input id="label" placeholder="e.g. Elk, Unit 12"></div>
+      <div><label for="date">Date (deadline or expiry)</label><input id="date" type="date"></div>
+      <div><label for="opens">Opens (optional)</label><input id="opens" type="date"></div>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <div style="grid-column:1/-1"><label for="url">Your state website link (auto-filled; edit if you use a specific page)</label><input id="url" type="url" placeholder="https://"></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="add">Add to dashboard</button></div>
+  </div>
+
+  <div class="row" style="margin-bottom:12px">
+    <input id="q" placeholder="Search states, species, types…" style="flex:1;min-width:200px">
+    <button class="ghost" id="exp">Export</button>
+    <button class="ghost" id="imp">Import</button>
+    <button class="ghost" id="seed">Load starter dates</button>
+    <input id="file" type="file" accept=".json" style="display:none">
+  </div>
+
+  <div class="row" style="margin-bottom:12px"><button class="ghost" id="vCal">Calendar</button><button class="ghost" id="vList">List</button><button class="ghost" id="vPts">Points</button><button class="ghost" id="vNR">Nonres info</button><button class="ghost" id="vYT">Youth info</button></div>
+  <div id="io" class="card" style="display:none"><textarea id="iot" rows="6" style="width:100%;font:12px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px"></textarea><div class="row" style="margin-top:8px"><button id="ioapply" class="ghost">Import pasted data</button><button id="ioclose" class="ghost">Close</button></div><p class="note">To back up, copy this text and save it somewhere. To restore, paste it here and import.</p></div>
+  <div id="cal"></div>
+  <div id="list"></div>
+  <div id="pts" style="display:none"></div>
+  <div id="nr" style="display:none"></div>
+  <div id="yt" style="display:none"></div>
+  <p class="note">Data is saved only in this browser (use Export to back up or move devices). Entries marked EST are projected from the 2026 cycle because 2027 dates aren't posted yet; edit or replace them once agencies publish. Agency links are starting points; confirm deadlines on the official site, since they change yearly.</p>
+</main>
+<div id="ticker" class="tkwrap" role="marquee" aria-label="Upcoming hunting application dates"><span class="tklab"><i class="dot"></i>HUNT WIRE</span><div class="tkvp"><div class="tkin" id="tkin"></div></div></div>
+
+<script>
+const STATES={AK:["Alaska","https://www.adfg.alaska.gov"],AZ:["Arizona","https://www.azgfd.com"],CA:["California","https://wildlife.ca.gov"],CO:["Colorado","https://cpw.state.co.us"],ID:["Idaho","https://idfg.idaho.gov"],KS:["Kansas","https://ksoutdoors.com"],MI:["Michigan","https://www.michigan.gov/dnr"],MN:["Minnesota","https://www.dnr.state.mn.us"],MT:["Montana","https://fwp.mt.gov"],ND:["North Dakota","https://gf.nd.gov"],NE:["Nebraska","https://outdoornebraska.gov"],NM:["New Mexico","https://wildlife.dgf.nm.gov"],NV:["Nevada","https://www.ndow.org"],NY:["New York","https://dec.ny.gov"],OR:["Oregon","https://myodfw.com"],PA:["Pennsylvania","https://www.pgc.pa.gov"],SD:["South Dakota","https://gfp.sd.gov"],TX:["Texas","https://tpwd.texas.gov"],UT:["Utah","https://wildlife.utah.gov"],WA:["Washington","https://wdfw.wa.gov"],WI:["Wisconsin","https://dnr.wisconsin.gov"],WY:["Wyoming","https://wgfd.wyo.gov"],OTHER:["Other state…",""]};
+const $=id=>document.getElementById(id);
+let items=[];
+try{items=JSON.parse(localStorage.getItem("hld")||"[]")}catch(e){items=[]}
+function save(){try{localStorage.setItem("hld",JSON.stringify(items))}catch(e){}}
+$("state").innerHTML=Object.entries(STATES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
+function fill(){const s=STATES[$("state").value];$("url").value=s?s[1]:""}
+$("state").onchange=fill;fill();
+function days(d){const t=new Date();t.setHours(0,0,0,0);const [y,m,dd]=d.split("-").map(Number);return Math.round((new Date(y,m-1,dd)-t)/864e5)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function fmt(d){const [y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}
+function render(){
+  const q=$("q").value.toLowerCase();
+  const rows=items.map((it,i)=>({...it,i,n:days(it.date)})).sort((a,b)=>a.n-b.n)
+    .filter(r=>(r.stateName+" "+r.kind+" "+r.label).toLowerCase().includes(q));
+  
+  $("sSoon").textContent=items.filter(i=>{const n=days(i.date);return i.kind!=="Application opens"&&n>=0&&n<=30}).length;
+  $("sAll").textContent=items.length;
+  if(!rows.length){$("list").innerHTML='<div class="card empty">'+(items.length?"No matches.":"Nothing tracked yet. Add your first license or deadline above.")+"</div>";return}
+  $("list").innerHTML=rows.map(r=>{
+    const c=r.n<0?"red":r.n<=30?"amb":"grn";
+    const t=r.n<0?`${-r.n} day${r.n==-1?"":"s"} ago`:r.n==0?"Today":`${r.n} day${r.n==1?"":"s"} left`;
+    const link=r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">Open site ↗</a>`:"";
+    return `<div class="card item" style="border-left:6px solid ${SC(r.stateName)}"><div><h3>${esc(r.stateName)}: ${esc(r.kind)}${r.label?" · "+esc(r.label):""}</h3><div class="meta">${fmt(r.date)} · ${link}</div></div>
+    <div class="row"><span class="badge ${c}">${t}</span><button class="x" data-i="${r.i}" title="Remove">✕</button></div></div>`}).join("");
+  document.querySelectorAll(".x").forEach(b=>b.onclick=()=>{items.splice(+b.dataset.i,1);save();render()});
+}
+$("add").onclick=()=>{
+  if(!$("date").value){$("date").focus();return}
+  const k=$("state").value;
+  items.push({stateName:STATES[k][0]==="Other state…"?"Other":STATES[k][0],kind:$("kind").value,label:$("label").value.trim(),date:$("date").value,url:$("url").value.trim(),opens:$("opens").value||undefined});$("opens").value="";
+  $("label").value="";$("date").value="";save();render();
+};
+const U={AZ:"https://www.azgfd.com/draw",ID:"https://idfg.idaho.gov/licenses/controlled/apply",IDNR:"https://idfg.idaho.gov/rules/big-game/nr-tags",WY:"https://wgfd.wyo.gov/licenses-applications",CO:"https://cpw.state.co.us/hunting/big-game",MT:"https://fwp.mt.gov/buyandapply/hunting-licenses/application-drawing-dates",NV:"https://www.eregulations.com/nevada/hunting/big-game",NM:"https://wildlife.dgf.nm.gov/hunting/applications-and-draw-information",UT:"http://utahdraws.com"};
+const SEED=[
+["Idaho","Nonresident general draw: mule deer, white-tailed deer, elk","2026-12-15",U.IDNR],
+["Idaho","Spring bear controlled hunts","2027-02-15",U.ID],
+["Nevada","Spring turkey draw (verify with NDOW)","2027-01-25",U.NV],
+["Arizona","EST · Elk draw (February)","2027-02-02",U.AZ],
+["Arizona","EST · Mule/white-tailed deer, bighorn sheep, bison, javelina, sandhill crane, fall turkey","2027-06-01",U.AZ],
+["Arizona","EST · Spring turkey, javelina, bison, bear","2027-10-05",U.AZ],
+["Idaho","EST · Spring turkey","2027-03-01",U.ID],
+["Idaho","EST · Moose, bighorn sheep, mountain goat","2027-04-30",U.ID],
+["Idaho","EST · Deer, elk, fall bear, fall turkey controlled hunts","2027-06-05",U.ID],
+["Wyoming","EST · Nonresident elk, spring turkey","2027-02-02",U.WY],
+["Wyoming","EST · Moose, bighorn sheep, mountain goat, bison","2027-04-30",U.WY],
+["Wyoming","EST · Deer, resident elk, fall turkey, sandhill crane","2027-06-01",U.WY],
+["Colorado","EST · Primary draw: elk, deer, moose, bear, sheep, goat","2027-04-06",U.CO],
+["Montana","EST · Elk and deer permits, bear limited entry","2027-04-01",U.MT],
+["Montana","EST · Moose, bighorn sheep, mountain goat, bison","2027-05-01",U.MT],
+["Montana","EST · Elk B, deer B licenses, sandhill crane","2027-06-01",U.MT],
+["Nevada","EST · Main draw: mule deer, elk, sheep, goat, moose, bear","2027-05-12",U.NV],
+["New Mexico","EST · Bear and turkey draw","2027-02-11",U.NM],
+["New Mexico","EST · Elk, deer, bighorn sheep, ibex, javelina (harvest reports due too)","2027-03-18",U.NM],
+["New Mexico","EST · Sandhill crane draw","2027-08-12",U.NM],
+["Utah","EST · Bear","2027-02-24",U.UT],
+["Utah","EST · Mule deer, elk, moose, bighorn sheep, mountain goat, bison","2027-04-22",U.UT]
+].map(a=>({stateName:a[0],kind:"Application deadline",label:a[1],date:a[2],url:a[3]}));
+const OPENS=[
+["Idaho","Nonresident general draw opens: mule deer, white-tailed deer, elk","2026-12-05",U.IDNR],
+["Idaho","Spring bear opens","2027-01-15",U.ID],
+["Idaho","EST · Spring turkey opens","2027-02-01",U.ID],
+["Idaho","EST · Moose, bighorn sheep, mountain goat open","2027-04-01",U.ID],
+["Idaho","EST · Deer, elk, fall bear, fall turkey controlled hunts open","2027-05-01",U.ID],
+["Wyoming","EST · Elk, deer, moose, bighorn sheep, mountain goat, spring turkey open","2027-01-02",U.WY],
+["Wyoming","EST · Bison opens","2027-03-02",U.WY],
+["Wyoming","EST · Fall turkey, sandhill crane open","2027-04-01",U.WY],
+["Arizona","EST · Elk draw opens (January, exact date TBA)","2027-01-15",U.AZ],
+["Arizona","EST · Fall draw opens: deer, bighorn sheep, bison, javelina, sandhill crane, fall turkey (mid-May, exact date TBA)","2027-05-15",U.AZ],
+["Arizona","EST · Spring turkey, javelina, bison, bear draw opens","2027-09-14",U.AZ],
+["Colorado","EST · Primary draw opens: elk, deer, moose, bear, sheep, goat","2027-03-01",U.CO],
+["Montana","EST · Elk and deer permits, bear, moose, sheep, goat, bison open","2027-03-01",U.MT],
+["Montana","EST · Elk B, deer B licenses, sandhill crane open","2027-05-01",U.MT],
+["Nevada","EST · Main draw opens: mule deer, elk, sheep, goat, moose, bear","2027-03-22",U.NV],
+["Utah","EST · Bonus/preference points and big game applications open","2027-03-18",U.UT]
+].map(a=>({stateName:a[0],kind:"Application opens",label:a[1],date:a[2],url:a[3]}));
+SEED.push(...OPENS);
+const OPN={"Idaho|2026-12-15":"2026-12-05","Idaho|2027-02-15":"2027-01-15","Arizona|2027-02-02":"2027-01-15","Arizona|2027-06-01":"2027-05-15","Arizona|2027-10-05":"2027-09-14","Idaho|2027-03-01":"2027-02-01","Idaho|2027-04-30":"2027-04-01","Idaho|2027-06-05":"2027-05-01","Wyoming|2027-02-02":"2027-01-02","Wyoming|2027-04-30":"2027-01-02","Wyoming|2027-06-01":"2027-01-02","Colorado|2027-04-06":"2027-03-01","Montana|2027-04-01":"2027-03-01","Montana|2027-05-01":"2027-03-01","Montana|2027-06-01":"2027-05-01","Nevada|2027-05-12":"2027-03-22","Utah|2027-04-22":"2027-03-18"};
+function applyOpens(){items.forEach(i=>{if(i.kind==="Application deadline"&&!i.opens&&OPN[i.stateName+"|"+i.date])i.opens=OPN[i.stateName+"|"+i.date]})}
+const STC={Arizona:"#c2410c",Idaho:"#7c3aed",Wyoming:"#0369a1",Colorado:"#b91c1c",Montana:"#15803d",Nevada:"#a16207","New Mexico":"#be185d",Utah:"#0f766e"};
+function SC(n){return STC[n]||"#475569"}
+function addSeed(){const have=new Set(items.map(i=>i.stateName+i.date+i.label));SEED.forEach(s=>{if(!have.has(s.stateName+s.date+s.label))items.push({...s})});applyOpens();save();render()}
+$("seed").onclick=addSeed;
+try{if(localStorage.getItem("hld_seeded")!=="2"){localStorage.setItem("hld_seeded","2");addSeed()}}catch(e){}
+const _r=render;render=function(){_r();if(view==="cal")renderCal();if(view==="pts")renderPts();if(view==="nr")renderNR();if(view==="yt")renderYT();renderOpen();renderTicker()};
+let view="cal";const cm=new Date();cm.setDate(1);
+const ABBR={};Object.entries(STATES).forEach(([k,v])=>{ABBR[v[0]]=k});
+const pad=n=>String(n).padStart(2,"0");
+function bd(n,op){const c=n<0?"red":op?"blu":n<=30?"amb":"grn";const t=n<0?`${-n} day${n==-1?"":"s"} ago`:n==0?"Today":`${n} day${n==1?"":"s"} ${op?"to go":"left"}`;return `<span class="badge ${c}">${t}</span>`}
+function KW(k){return k==="Application opens"?"OPENS":(k==="License expires"||k==="Tag / permit expires")?"EXPIRES":"DUE"}
+function setView(v){view=v;["cal","list","pts","nr","yt"].forEach(x=>{$(x).style.display=x===v?"block":"none"});$("q").style.display=(v==="cal"||v==="list")?"":"none";render()}
+$("vCal").onclick=()=>setView("cal");$("vList").onclick=()=>setView("list");$("vPts").onclick=()=>setView("pts");$("vNR").onclick=()=>setView("nr");$("vYT").onclick=()=>setView("yt");
+function renderCal(){
+  const y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate();
+  const pre=y+"-"+pad(m+1)+"-",q=$("q").value.toLowerCase(),t=new Date(),tk=t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate());
+  const mine=items.filter(i=>i.date.startsWith(pre)&&(i.stateName+" "+i.kind+" "+i.label).toLowerCase().includes(q));
+  let h=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><button class="ghost" id="cPrev" aria-label="Previous month">‹</button><b>${cm.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</b><button class="ghost" id="cNext" aria-label="Next month">›</button></div>`;
+  h+='<div class="leg">'+Object.entries(STC).map(([n,c])=>`<span class="lg"><i style="background:${c}"></i>${ABBR[n]}</span>`).join("")+'<span class="lg"><i style="background:#64748b"></i>Due</span><span class="lg"><i class="op" style="background-color:#64748b"></i>Opens</span><span class="lg"><i style="background:var(--red)"></i>Past</span><span class="lg"><i style="background:var(--amb)"></i>≤30 days</span><span class="lg"><i style="background:var(--grn)"></i>Later</span></div><div class="cgrid">';
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d=>{h+=`<div class="ch">${d}</div>`});
+  for(let i=0;i<first;i++)h+='<div class="cc blank"></div>';
+  for(let d=1;d<=dim;d++){const k=pre+pad(d),ev=mine.filter(i=>i.date===k);
+    let tint="";
+    if(ev.length){const dl=ev.some(e=>e.kind!=="Application opens"),n=days(k);tint=dl?(n<0?"t-red ":n<=30?"t-amb ":"t-grn "):"t-blu "}
+    h+=`<div class="cc ${tint}${k===tk?"today":""}"><span class="cd">${d}</span>${ev.map(e=>{const op=e.kind==="Application opens";return `<a class="chip${op?" op":""}" style="background-color:${SC(e.stateName)}" href="${esc(e.url||"#")}" target="_blank" rel="noopener" title="${esc(e.stateName+": "+e.label)}">${ABBR[e.stateName]||"··"}${op?" ▶":""}</a>`}).join("")}</div>`}
+  h+='</div><div style="margin-top:12px">';
+  const s2=mine.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  h+=s2.length?s2.map(e=>{const op=e.kind==="Application opens";return `<div class="card item" style="border-left:6px solid ${SC(e.stateName)}"><div><h3><span class="kt ${op?"o":"d"}">${KW(e.kind)}</span>${esc(e.stateName)}: ${esc(e.label||e.kind)}</h3><div class="meta">${fmt(e.date)}${e.url?` · <a href="${esc(e.url)}" target="_blank" rel="noopener">Open site ↗</a>`:""}</div></div>${bd(days(e.date),op)}</div>`}).join(""):'<div class="card empty">Nothing this month.</div>';
+  h+="</div>";
+  $("cal").innerHTML=h;
+  $("cPrev").onclick=()=>{cm.setMonth(cm.getMonth()-1);renderCal()};
+  $("cNext").onclick=()=>{cm.setMonth(cm.getMonth()+1);renderCal()};
+}
+let PTS={};try{PTS=JSON.parse(localStorage.getItem("hld_pts")||"{}")}catch(e){PTS={}}
+function savePts(){try{localStorage.setItem("hld_pts",JSON.stringify(PTS))}catch(e){}}
+const PSD=[
+{n:"Arizona",sys:"Bonus points, tracked per species. Unsuccessful applicants get +1 per species; drawing a permit resets that species to 0. A loyalty point (5 straight years applying) and a one-time hunter-ed point also count.",r:["Elk","Mule deer|verify if shared with deer points","White-tailed deer|verify if shared with deer points","Bighorn sheep","Bison","Javelina","Turkey","Bear|spring bear","Sandhill crane|points not confirmed"]},
+{n:"Idaho",sys:"No preference or bonus points. All draws are random, so use the notes to track years applied and target units.",r:["Elk|no points|n","Mule deer|no points|n","White-tailed deer|no points|n","Moose|no points|n","Bighorn sheep|no points|n","Mountain goat|no points|n","Bear|no points|n","Turkey|no points|n"]},
+{n:"Wyoming",sys:"Preference points (nonresident): 75% of elk, deer and antelope licenses go to the most points. Points reset when you draw a first choice; skipping two years in a row erases them.",r:["Elk","Mule deer|deer points","White-tailed deer|deer points","Moose","Bighorn sheep","Mountain goat|no points|n","Bison|no points|n","Turkey|no points|n","Sandhill crane|no points|n"]},
+{n:"Colorado",sys:"Preference points: +1 when you miss your first-choice limited license in the primary draw. Moose, sheep and goat use preference plus optional $100 weighted points. Drawing a first choice resets points.",r:["Elk","Mule deer","White-tailed deer","Moose|preference + weighted|w","Bighorn sheep|preference + weighted|w","Mountain goat|preference + weighted|w","Bear"]},
+{n:"Montana",sys:"Special permits use bonus points (squared). The nonresident combination license uses separate preference points (max 3).",r:["Combo license|preference points, max 3","Elk permit|bonus","Deer permit|bonus","Moose|bonus","Bighorn sheep|bonus","Mountain goat|bonus","Bison|bonus","Bear|no points|n"]},
+{n:"Nevada",sys:"Bonus points (squared: chances = 1 + points²), tracked by species, subspecies and gender. Drawing resets to 0; skipping two years in a row forfeits points.",r:["Mule deer","Elk (antlered)","Elk (antlerless)","Bighorn sheep (desert)","Bighorn sheep (California)","Mountain goat","Bear|verify"]},
+{n:"New Mexico",sys:"No preference or bonus points. The draw is random, so use the notes to track years applied and target units.",r:["Elk|no points|n","Mule deer|no points|n","White-tailed (Coues) deer|no points|n","Bighorn sheep|no points|n","Ibex|no points|n","Javelina|no points|n","Bear|no points|n","Turkey|no points|n"]},
+{n:"Utah",sys:"Bonus points for limited-entry deer and elk, once-in-a-lifetime species, bear and turkey (reset when you draw a first-choice limited-entry permit). Preference points for general-season deer and sandhill crane.",r:["Mule deer, limited entry|bonus","Mule deer, general season|preference","Elk, limited entry|bonus","Moose|bonus","Bighorn sheep|bonus","Mountain goat|bonus","Bison|bonus","Bear|bonus","Turkey|bonus","Sandhill crane|preference"]}
+];
+const NR=[
+{n:"Arizona",pts:"Bonus",cap:"Up to 10% of tags (elk, deer, antelope)",cost:"$160 license + $15 per species",url:"https://www.azgfd.com/draw",b:[
+"Nonresident hunting license is $160 (nonrefundable) and is required to apply or buy points. Application fee is $15 per species.",
+"Nonresidents are capped at 10% of tags for elk, deer and antelope, applied in every draw pass.",
+"20% of permits per hunt number go to a bonus-point pass (deer, antelope, elk, turkey, javelina, spring bear; sheep and bison use 20% of the total). Unsuccessful applicants get +1 per species; drawing resets that species to 0.",
+"Extra points: loyalty point after 5 consecutive years applying for a species; one permanent point for an approved hunter-ed course. Bonus-point-only costs $15 per species.",
+"PointGuard ($10 per species) lets you surrender a tag and keep your points once; PointGuard Plus ($25) covers three draw cycles.",
+"Some sheep hunts are resident-only each year; check the draw booklet."]},
+{n:"Idaho",pts:"None (random draw)",cap:"Quota-limited general tags; random draw",cost:"$185 license + $18 per species",url:"https://idfg.idaho.gov/licenses/fees-nonresident",b:[
+"Idaho has no preference or bonus points; every draw is random.",
+"Nonresident general deer and elk tags are a random draw: $18 application fee per species, up to five choices, Dec 5-15, 2026 (results early January, claim by Jan 20). A nonresident-only second round runs Feb 5-15, 2027.",
+"If you draw in round one for a species, you cannot apply in round two for that species; you can still apply for the other.",
+"Winning a general tag does not stop you from applying for controlled hunts, including moose, bighorn sheep and mountain goat.",
+"Fees (verify the year): hunting license $185, or hunting/fishing combo $264; deer tag $351.75; elk $651.75; moose, sheep or goat $2,626.75; bear $231.75; turkey $88.",
+"Controlled-hunt application fee is $18 (deer, elk, pronghorn, bear, turkey) or $45.75 (moose, sheep, goat). For moose, sheep and goat you pay the full tag fee up front and get it back if unsuccessful.",
+"Nonresident general tags have quotas, capped elk zones and an outfitter set-aside; see the nonresident tag booklet."]},
+{n:"Wyoming",pts:"Preference",cap:"Elk about 16%; deer and antelope about 20%",cost:"$15 application fee; license refunded if not drawn",url:"https://wgfd.wyo.gov/licenses-applications",b:[
+"Application fee is $15 plus a 2.5% processing fee. License fees are refunded if you do not draw.",
+"Nonresident quotas: about 16% of limited-quota elk licenses and about 20% of deer and antelope. The nonresident elk draw runs first.",
+"Preference points apply to elk, deer, antelope, moose and bighorn sheep. For elk, deer and antelope, 75% of licenses go to the most points and 25% are random. Goat and bison have no points.",
+"Points are per species and reset when you draw a first choice. Skipping two years in a row erases them. The point purchase window is Jul 1 to Nov 2; moose and sheep points cost $150.",
+"For elk, deer and antelope you elect the point option when applying. WGFD's licensing page currently notes unsuccessful nonresident applicants are not awarded a point automatically, so confirm the rule before applying.",
+"Elk license is about $692-$707 and antelope about $326-$341 (sources differ). Conservation stamp is $21.50 after drawing; archery permit is $72.",
+"Nonresident general elk licenses are by region (western, eastern or southern). Nonresidents cannot buy over-the-counter cow tags.",
+"Wilderness guide rules were not checked here; confirm them in the regulations."]},
+{n:"Colorado",pts:"Preference (+ weighted for moose, sheep, goat)",cap:"20-25% elk and deer; 10% moose, sheep, goat",cost:"$104.86 qualifying license + $12.76 stamp + $11.49 per species",url:"https://cpw.state.co.us/activities/hunting/nonresidents",b:[
+"Before applying you need a qualifying license (about $104.86 for nonresidents), a habitat stamp ($12.76) and an $11.49 application fee per species. A Social Security number or ITIN is required for ages 12 and up.",
+"Preference points (elk, deer, pronghorn, bear): +1 when you miss your first-choice limited license in the primary draw. Points count for first choice only and reset when you draw it.",
+"Moose, sheep and goat use preference plus optional $100 weighted points (per onX; confirm in the Sheep and Goat brochure).",
+"Nonresident share: up to 20% of licenses for hunt codes needing 6 or more resident points, up to 25% for codes needing fewer (elk and deer), and up to 10% for moose, sheep and goat.",
+"The secondary draw and leftover licenses have no nonresident allocation and do not use points.",
+"Nonresidents lose all points for a species after 10 consecutive years without applying.",
+"New in 2026: nonresidents can no longer buy over-the-counter archery elk licenses west of I-25 or in GMU 140. Those areas are now limited draw hunt codes."]},
+{n:"Montana",pts:"Bonus (squared) + combo preference points",cap:"About 10% of limited-entry permits",cost:"Combo license: $1,112 elk, $760 deer, $1,312 both",url:"https://fwp.mt.gov/buyandapply/hunting-licenses/nonresident-licenses/fees",b:[
+"To apply for special elk or deer permits you must first apply for a nonresident combination license (one per applicant): elk $1,112, deer $760, deer plus elk $1,312, plus a $50 base license, conservation license and AIS pass. Applications run Mar 1 to Apr 1.",
+"Combination-license preference points cost $100 each (max 3). 75% of combo licenses go to the most points and 25% to zero-point applicants by random draw. Points are lost if you skip years or get the license.",
+"Special permits use bonus points squared (10 points = 101 chances). You can buy one point per license year per permit type, and points accumulate until you draw.",
+"Nonresidents are limited to about 10% of tags per limited-entry hunt code. Applications for areas with a quota under 10 are not considered (per Huntin Fool).",
+"Other fees: antelope $200; bear $350 (over the counter); moose, sheep, goat and bison $1,250. Application fee is $5 ($50 for moose, sheep, goat, bison)."]},
+{n:"Nevada",pts:"Bonus (squared)",cap:"About 10% of tags per hunt code",cost:"$155 license + application fee ($14; elk $19)",url:"https://www.eregulations.com/nevada/hunting/big-game/application-process",b:[
+"A nonresident hunting license (about $155) is required to apply, even for points only.",
+"About 10% of tags per hunt code go to nonresidents, with separate resident and nonresident hunt codes.",
+"Bonus points are squared (4 points = 17 chances) and tracked by species, subspecies and gender. You earn a point only if your application included the license. Drawing resets to 0, and skipping two years in a row forfeits points.",
+"Waiting periods after drawing: antlered elk 7 years, buck antelope 3, bighorn sheep and mountain goat 10. None for deer or antlerless elk.",
+"In 2026 moose and Rocky Mountain bighorn tags were resident-only, and nonresidents could not apply for desert sheep in unit 213.",
+"Up to five hunt choices; order them from hardest to easiest. Application fee is about $14 ($19 for elk). 2025 tag fees were roughly deer $240, elk $1,200, bighorn and goat $1,200, bear $300 (verify)."]},
+{n:"New Mexico",pts:"None (random draw)",cap:"6% unguided; 10% guided pool",cost:"$94 license + $13 per species; full fee up front",url:"https://wildlife.dgf.nm.gov/hunting/applications-and-draw-information/how-new-mexico-draw-works/",b:[
+"No preference or bonus points. Each application gets a random sequence number and up to three choices (deer and elk can add a fourth for a second drawing).",
+"Allocation per hunt: at least 84% residents, 10% guided applicants (resident or nonresident with an outfitter contract) and 6% nonresidents without an outfitter.",
+"A nonresident game hunting license (about $94 in 2026) is required first, plus about $13 application fee per species. Online applicants pay the full license fee at application.",
+"Approximate nonresident license fees: elk $548-$773, deer $283-$368, pronghorn $283 (Eastmans table; verify).",
+"All 2025-26 deer, elk, pronghorn and turkey license holders must file harvest reports before applying, or all applications are rejected.",
+"Cow elk and WMA hunts are resident-only. The agency is now the New Mexico Department of Wildlife."]},
+{n:"Utah",pts:"Bonus + preference",cap:"Up to 10% of tags per hunt code",cost:"$144 license + $21 application fee",url:"https://wildlife.utah.gov/pdf/guidebooks/biggameapp.pdf",b:[
+"Nonresident hunting license is $144 and is required to apply. Application fee is $21. A limited-entry bull elk permit is $1,950 (other permit fees are in the guidebook; nonresident fees rose in 2025).",
+"Nonresidents get at most 10% of tags per hunt code and may hold only one limited-entry or once-in-a-lifetime permit per calendar year.",
+"Bonus points (limited-entry deer and elk; once-in-a-lifetime moose, sheep, goat, bison; bear; turkey): 50% of permits go to the most points and 50% are random. Drawing your first-choice limited-entry permit resets points to 0.",
+"Preference points (general-season deer, sandhill crane): 100% of general buck permits go to the most points. Drawing any of your five choices resets to 0.",
+"You can apply for both limited-entry and general deer. If you draw limited entry, the general application is skipped but you still earn a preference point.",
+"Harvest reports are required to apply (late fee $50). Missing one makes you ineligible for big game and antlerless hunts for a year."]}
+];
+const YT=[
+{n:"Arizona",age:"10 (youth license covers ages 10-17)",perk:"Youth-only elk, deer, javelina and turkey hunts; $5 youth combo license; youth bonus points",nr:"Same $5 license; youth-only elk tag $657",url:"https://www.eregulations.com/arizona/hunting/hunting-licenses-fees",b:[
+"Youth combination hunt/fish license is $5 for residents and nonresidents (ages 10-17). It covers small game and upland birds; a tag is still needed for big game.",
+"Youth-only hunts have lower permit-tag prices (2025 table, resident / nonresident): elk $637 / $657, deer $387 / $407, javelina $287 / $307, turkey $237 / $257. Youth applying for any other hunt pay the adult price, for example nonresident youth pronghorn $565, bighorn sheep $1,815, bear $165.",
+"A youth bonus point costs $13 for residents and $15 for nonresidents. Youth must be 10 by the application deadline to earn points (onX, 2022).",
+"Hunter education is required (onX, 2022). A parent or guardian can transfer a tag to a youth aged 10-17 (onX, 2022).",
+"Youth 16 and older must buy the $25 federal waterfowl stamp."]},
+{n:"Idaho",age:"10-17 (a 9-year-old can apply if turning 10 before the hunt)",perk:"Youth-only controlled hunts for deer, elk, pronghorn and bear; no points",nr:"Junior mentored nonresidents only enter the draw for capped elk zones",url:"https://idfg.idaho.gov/press/youth-only-controlled-hunts-offer-kids-exclusive-opportunities-big-game-tags-0",b:[
+"Youth-only controlled hunts (2021 list: 17 deer, 15 elk, 5 pronghorn, 1 black bear) are drawn May 1 to Jun 5, with results by about Jul 10. Youth compete only against other youth, and some deer hunts allow an extra tag on top of a general tag.",
+"Youth who do not draw can still enter youth-only general either-sex deer hunts with a junior or combination license and a regular deer tag.",
+"Idaho has no point system, so there are no youth points to track.",
+"Nonresident junior mentored hunters only need to enter the nonresident tag draw for capped elk zones. Regular deer, white-tailed deer and uncapped elk tags are unlimited for them (IDFG nonresident tag page).",
+"Junior mentored hunters must be accompanied by an adult license holder who has a tag for the same species and stays within normal conversation range (2013 rule; verify).",
+"Youth general deer tags and uncapped general elk zones have no cap (onX, 2022). A parent or grandparent can transfer a deer, elk or pronghorn tag to a youth aged 10-17 (onX, 2022).",
+"Hunter education is required (onX, 2022). Junior hunting license was $91.75 in 2022; youth tags are reduced in price."]},
+{n:"Wyoming",age:"12 (11 if turning 12 by Dec 31); under 12 can apply for points only",perk:"Reduced-price youth licenses (elk $290, deer and antelope $125); $10 youth points",nr:"Reduced youth prices apply to nonresidents in the draw",url:"https://wgfd.wyo.gov/licenses-applications",b:[
+"Big game minimum age is 12; since July 2021 an 11-year-old can pursue big or trophy game if turning 12 by the end of the calendar year.",
+"Reduced-price youth licenses: elk $290, deer $125, antelope $125. Youth preference points cost $10 each for elk and deer (2026 Huntin Fool listing; onX 2022 matches).",
+"Youth under 12 can apply for points only, for species that have points (onX, 2022).",
+"Youth apply in the special drawing at the same fee as adults. In a party application a youth must pay the full-price special license (WGFD FAQ).",
+"Hunter education must be completed before hunting unless accompanied by a mentor; the born-after cutoff was January 1, 1966 in 2022 (verify).",
+"Nonresident youth are issued licenses through the draw, with reduced youth prices offered (onX, 2022)."]},
+{n:"Colorado",age:"12 (can apply at 11 if turning 12 before the season ends)",perk:"15%+ of limited antlerless and either-sex tags reserved; secondary-draw preference; free sheep, moose and goat points",nr:"Nonresident youth deer, elk, pronghorn license $130.07",url:"https://cpw.state.co.us/activities/hunting/youth-hunting",b:[
+"Youth license prices (resident / nonresident): deer, elk, pronghorn $20.30 / $130.07; bear $19.93 / $64.10; turkey $20.62 / $130.39; bighorn sheep, moose, mountain goat $385.66 / $2,823.53.",
+"The $50 resident and $100 nonresident preference-point fee for sheep, goat and moose is waived for youth. Youth get no draw preference or reduced price for those species.",
+"At least 15% of limited antlerless and either-sex deer, doe pronghorn and antlerless elk licenses in each GMU are reserved for youth 12-17. Youth get preference on all hunt codes in the secondary draw.",
+"Group applications are not accepted for youth. If a youth applies for several codes, every code must be youth-eligible or youth-only.",
+"Extended youth seasons: a youth with an unfilled limited elk or deer license can keep hunting antlerless rifle seasons, and pronghorn and fall turkey have similar extensions. Choose the species before buying the original license.",
+"All youth must complete hunter education or hold a card. Mentors must be 18 or older and within sight and hearing without aids.",
+"Minors take the residency of their parent or guardian; nonresident youth use the nonresident prices above."]},
+{n:"Montana",age:"12 (10-11 through the apprentice program)",perk:"Youth combination licenses; youth deer-only hunt Oct 15-16 (ages 10-15)",nr:"Nonresident youth combos $440-$723.50; family sponsor required",url:"https://fwp.mt.gov/hunt/youth",b:[
+"Youth combination licenses cover ages 12-17. Resident youth combo is $31 (fishing, upland birds, general deer and elk). Conservation license, base license and AIS pass are bought separately.",
+"Nonresident youth combos (unlimited quota, online), ages 16-17 / under 16: big game $723.50 / $716, elk $623.50 / $616, deer $447.50 / $440.",
+"A nonresident youth needs a sponsor: a parent, grandparent or sibling aged 18+ who holds a valid 2026 nonresident big game, elk or deer combination license, or a valid 2026 resident deer or elk license.",
+"Youth 12 or older who are not in the apprentice program need hunter education before hunting any game species. Apprentices aged 10 and up can hunt for up to two years with a certified mentor.",
+"Youth Deer-Only Hunt: Oct 15-16, 2026, ages 10-15, no elk. Youth must be with a non-hunting adult (18+, or 21+ for apprentice mentors).",
+"Youth old enough to apply for a permit can also apply for points at the adult fee (onX, 2022). A reduced-price youth combo is available if a guardian draws a nonresident permit (onX, 2022; verify)."]},
+{n:"Nevada",age:"12 (an 11-year-old can apply for a bonus point)",perk:"Junior hunts for mule deer and antelope; one junior tag from the main draw",nr:"Junior hunts are resident-only",url:"https://www.eregulations.com/nevada/hunting/big-game",b:[
+"Minimum age is 12 before the hunt opens. An 11-year-old who turns 12 before the last season on the application can apply for a bonus point (onX, 2022).",
+"For 2026, junior hunters are limited to one junior tag (junior antlered mule deer or junior horns-shorter-than-ears antelope) from the main draw. A second junior tag can come from the second draw or first-come, first-served.",
+"Junior deer and antelope hunts have been resident-only, and 2026 added more resident-only junior hunts, so nonresident youth generally apply for regular hunts at adult fees.",
+"Tag and application fees match adult fees; youth hunting license was $16 in 2022.",
+"Hunter education is required for hunters born after January 1, 1960 (onX, 2022)."]},
+{n:"New Mexico",age:"No minimum to apply; mentored program ages 8-17",perk:"Youth-only seasons often near the rut; $15 youth license; no points",nr:"Not covered in sources I could open",url:"https://www.wildlife.state.nm.us/education/hunter-education/mentored-youth-hunter",b:[
+"The draw page states every youth hunter must have hunter education or a Mentored-Youth registration.",
+"Mentored-Youth program: first-time hunters aged 8-17. Ages 10-17 can apply in the draw for deer, javelina, pronghorn and turkey after passing a 25-question online quiz (80% to pass) and getting a MY Hunter Number.",
+"Registration lasts up to two license years; youth must finish hunter education before it expires. A mentor must be a parent, guardian or adult 18+ with parental consent, hold a license, and stay within unaided sight and voice distance (2021 page; verify).",
+"New Mexico sets aside youth season dates that often fall closer to the rut. Tag and application fees match adult fees and the full tag fee is paid up front; youth license was $15 in 2022.",
+"No points are used in New Mexico, so youth draw odds depend on the random sequence number."]},
+{n:"Utah",age:"12 by Dec 31 to apply, hunt and earn points",perk:"20% of general deer and antlerless permits reserved; unlimited general bull elk for youth",nr:"Not covered in sources I could open",url:"https://wildlife.utah.gov/hunting/youth",b:[
+"You must be 12 by December 31 to apply, hunt and build points; bear and cougar also require 12 by Dec 31 (onX, 2022).",
+"20% of general-season deer permits are reserved for youth, and 20% of antlerless deer, elk and pronghorn permits. General-season bull elk permits are unlimited for youth (onX, 2022; DWR fact sheet).",
+"1,500 extra archery deer permits are reserved for youth after general permits sell out, and 15% of limited-entry turkey permits are reserved for youth (DWR fact sheet; older, verify).",
+"Youth big game incentives apply to hunters 18 or younger on the archery opener. Tag and application fees match adult fees; youth hunting license was $29 in 2022.",
+"Hunter education is required for anyone born after December 31, 1965, with an online or classroom course plus exam and shooting test. A youth can hunt deer in the archery, muzzleloader and any-weapon seasons."]}
+];
+function renderYT(){
+  let h='<div class="card"><b>Youth hunter quick compare</b><div style="overflow-x:auto"><table class="cmp"><thead><tr><th>State</th><th>Age</th><th>Youth perks</th><th>Nonres youth</th></tr></thead><tbody>'+YT.map(x=>`<tr><td><b class="tg" style="background-color:${SC(x.n)}">${ABBR[x.n]}</b></td><td>${esc(x.age)}</td><td>${esc(x.perk)}</td><td>${esc(x.nr)}</td></tr>`).join("")+'</tbody></table></div></div>';
+  h+=YT.map(x=>`<details class="card sd" style="border-left:6px solid ${SC(x.n)}"><summary><b>${esc(x.n)}</b><span class="hint">${esc(x.age)}</span></summary><ul>${x.b.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><a href="${esc(x.url)}" target="_blank" rel="noopener">Official source ↗</a></details>`).join("");
+  h+=`<p class="note">Compiled Dec 2026. Colorado and Montana come from current agency pages and Arizona fees from the 2025 agency table. Idaho, Wyoming, Nevada, New Mexico and Utah lean on 2021-2022 sources (marked), so confirm ages, fees and youth set-asides with each agency before you apply.</p>`;
+  $("yt").innerHTML=h;
+}
+function renderNR(){
+  let h='<div class="card"><b>Nonresident quick compare</b><div style="overflow-x:auto"><table class="cmp"><thead><tr><th>State</th><th>Points</th><th>Nonres share</th><th>Cost to apply</th></tr></thead><tbody>'+NR.map(x=>`<tr><td><b class="tg" style="background-color:${SC(x.n)}">${ABBR[x.n]}</b></td><td>${esc(x.pts)}</td><td>${esc(x.cap)}</td><td>${esc(x.cost)}</td></tr>`).join("")+'</tbody></table></div></div>';
+  h+=NR.map(x=>`<details class="card sd" style="border-left:6px solid ${SC(x.n)}"><summary><b>${esc(x.n)}</b><span class="hint">${esc(x.pts)}</span></summary><ul>${x.b.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><a href="${esc(x.url)}" target="_blank" rel="noopener">Official source ↗</a></details>`).join("");
+  h+=`<p class="note">Compiled Dec 2026 from agency pages and hunting guides (onX, Huntin Fool). Fees, caps and rules change every year. I did not verify guide requirements for wilderness, sheep, goat or moose hunts, so confirm in each state's regulations before you apply.</p>`;
+  $("nr").innerHTML=h;
+}
+function renderPts(){
+  $("pts").innerHTML='<p class="note" style="margin-top:0">Enter your current points for each species. Saved in this browser and included in Export. Use the notes box for target units.</p>'+PSD.map(st=>{
+    const rows=st.r.map(r=>{const a=r.split("|"),lab=a[0],hint=a[1]||"",fl=a[2]||"",k=st.n+"|"+lab,d=PTS[k]||{},no=fl.includes("n"),w=fl.includes("w");
+      return `<div class="prow"><div class="lab">${esc(lab)}${hint?` <span class="hint">· ${esc(hint)}</span>`:""}</div><div class="pin">${no?'<span class="hint">no points</span>':`<input class="pt" type="number" inputmode="numeric" min="0" step="1" data-k="${esc(k)}" data-f="p" value="${d.p??""}" aria-label="${esc(lab)} points">`}${w?`<input class="pt" type="number" inputmode="numeric" min="0" step="1" data-k="${esc(k)}" data-f="w" value="${d.w??""}" placeholder="wtd" aria-label="${esc(lab)} weighted points">`:""}</div><input class="nt" type="text" data-k="${esc(k)}" data-f="t" value="${esc(d.t||"")}" placeholder="Target units / notes" aria-label="${esc(lab)} notes"></div>`}).join("");
+    return `<details class="card sd" open style="border-left:6px solid ${SC(st.n)}"><summary><b>${esc(st.n)}</b></summary><p class="note">${esc(st.sys)}</p>${rows}</details>`}).join("");
+  document.querySelectorAll("#pts [data-k]").forEach(el=>{el.oninput=()=>{const k=el.dataset.k,f=el.dataset.f;PTS[k]=PTS[k]||{};PTS[k][f]=el.value;savePts()}});
+}
+let openShown=null;
+function isOpen(i){return i.kind==="Application deadline"&&!!i.opens&&days(i.opens)<=0&&days(i.date)>=0}
+function renderOpen(){
+  const op=items.filter(isOpen).sort((a,b)=>a.date.localeCompare(b.date));
+  $("sOver").textContent=op.length;
+  $("openTile").classList.toggle("on",op.length>0);
+  const show=openShown===null?op.length>0:openShown;
+  $("openTile").setAttribute("aria-expanded",show?"true":"false");
+  const P=$("openPanel");P.style.display=show?"block":"none";
+  if(!show)return;
+  let h="";
+  if(op.length){
+    h='<div class="note" style="margin:0 0 8px"><b>'+op.length+' application'+(op.length>1?'s are':' is')+' open. Go to the agency site to apply before the deadline.</b></div>'+op.map(i=>`<div class="card item" style="border-left:6px solid ${SC(i.stateName)}"><div><h3><span class="kt o">OPEN</span>${esc(i.stateName)}: ${esc(i.label||i.kind)}</h3><div class="meta">Closes ${fmt(i.date)} · ${days(i.date)===0?"today":days(i.date)+" days left"}</div></div><a class="applybtn" href="${esc(i.url||"#")}" target="_blank" rel="noopener">Apply now ↗</a></div>`).join("");
+  }else{
+    const nx=items.filter(i=>i.kind==="Application deadline"&&i.opens&&days(i.opens)>0&&days(i.date)>=0).sort((a,b)=>a.opens.localeCompare(b.opens)).slice(0,3);
+    h='<div class="card"><b>No applications are open right now.</b>'+(nx.length?'<div class="meta" style="margin-top:6px">Opening next:</div>'+nx.map(i=>`<div class="meta" style="margin-top:4px">${ABBR[i.stateName]||"··"} · ${esc((i.label||i.kind).replace(/^EST · /,""))} (opens ${fmt(i.opens)}, in ${days(i.opens)} days) · <a href="${esc(i.url||"#")}" target="_blank" rel="noopener">site ↗</a></div>`).join(""):"")+"</div>";
+  }
+  P.innerHTML=h;
+}
+function renderTicker(){
+  const up=items.map(i=>({...i,n:days(i.date)})).filter(i=>i.n>=0).sort((a,b)=>(isOpen(b)-isOpen(a))||a.n-b.n||a.date.localeCompare(b.date)).slice(0,60);
+  const el=$("tkin");
+  if(!up.length){el.innerHTML='<span class="tk">No upcoming dates. Add some above.</span>';el.style.animation="none";return}
+  const one=up.map(i=>{const op=i.kind==="Application opens";const lb=esc((i.label||i.kind).replace(/^EST · /,"")+(/^EST/.test(i.label)?" (est.)":""));return `<span class="tk"><b class="tg" style="background-color:${SC(i.stateName)}">${ABBR[i.stateName]||"··"}</b>${lb}<span class="tkd ${isOpen(i)?"g":op?"o":i.n<=30?"u":""}">${isOpen(i)?"OPEN NOW":KW(i.kind)}</span><b>${fmt(i.date)}</b><i>${i.n===0?"TODAY":i.n+"d"}</i></span>`}).join("");
+  el.innerHTML=one+one;
+  el.style.animation="";el.style.animationDuration=Math.max(60,up.length*8)+"s";
+}
+applyOpens();save();
+document.querySelector(".stats").insertAdjacentHTML("afterend",'<div id="openPanel" style="display:none;margin-bottom:12px"></div>');
+$("openTile").onclick=()=>{const op=items.filter(isOpen).length;const cur=openShown===null?op>0:openShown;openShown=!cur;renderOpen()};
+setView("cal");
+$("q").oninput=render;
+$("exp").onclick=()=>{$("io").style.display="block";const t=$("iot");t.value=JSON.stringify({items,pts:PTS},null,2);t.select();try{navigator.clipboard.writeText(t.value).catch(()=>{})}catch(e){}};
+$("imp").onclick=()=>{$("io").style.display="block";$("iot").value="";$("iot").focus()};
+$("ioclose").onclick=()=>{$("io").style.display="none"};
+$("ioapply").onclick=()=>{try{let d=JSON.parse($("iot").value);if(d&&!Array.isArray(d)&&Array.isArray(d.items)){if(d.pts&&typeof d.pts==="object"){PTS=d.pts;savePts()}d=d.items}if(Array.isArray(d)){items=d;applyOpens();save();render();$("io").style.display="none"}}catch(e){}};
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d)){items=d;save();render()}}catch(x){}};r.readAsText(f)};
+render();
+/* Cross-device sync (private per-account doc; falls back to this device only) */
+(async()=>{
+  const st=document.createElement("div");st.id="syncst";st.className="meta";st.style.cssText="margin:-4px 0 10px;font-size:12px";
+  document.querySelector(".stats").insertAdjacentElement("afterend",st);
+  const say=t=>{st.textContent=t},tm=()=>new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+  const cl=o=>JSON.parse(JSON.stringify(o));
+  let ref=null,synced=false,dirty=false,busy=false,again=false,timer=null;
+  say("Sync: connecting…");
+  try{
+    const db=await claude.use("db"),user=await claude.use("user");
+    const id=user?await user.id():null;
+    if(!db||!id){say("Sync: off (this device only)");return}
+    ref=db.doc("data/users/"+id+"/dashboard");
+  }catch(e){say("Sync: off (this device only)");return}
+  async function push(){
+    if(!synced)return;
+    if(busy){again=true;return}
+    busy=true;dirty=false;
+    try{await ref.set({items:cl(items),pts:cl(PTS),t:Date.now()});say("Synced "+tm())}
+    catch(e){say("Sync: couldn't save; kept on this device")}
+    busy=false;if(again){again=false;push()}
+  }
+  function sched(){dirty=true;clearTimeout(timer);timer=setTimeout(push,800)}
+  const _s=save;save=function(){_s();if(ref)sched()};
+  const _p=savePts;savePts=function(){_p();if(ref)sched()};
+  const lt=setTimeout(()=>{if(!synced)say("Sync: can't reach the server yet; changes are kept on this device")},10000);
+  ref.onSnapshot(sn=>{
+    if(sn.metadata.fromCache||sn.metadata.hasPendingWrites)return;
+    clearTimeout(lt);
+    if(!sn.exists){synced=true;push();return}
+    if(dirty){synced=true;push();return}
+    const d=sn.data()||{};
+    synced=true;
+    if(!Array.isArray(d.items)){push();return}
+    const rp=d.pts&&typeof d.pts==="object"?d.pts:{};
+    if(JSON.stringify(d.items)!==JSON.stringify(items)||JSON.stringify(rp)!==JSON.stringify(PTS)){
+      items=cl(d.items);PTS=cl(rp);applyOpens();
+      try{localStorage.setItem("hld",JSON.stringify(items));localStorage.setItem("hld_pts",JSON.stringify(PTS))}catch(e){}
+      render();
+    }
+    say("Synced "+tm());
+  },e=>say("Sync: unavailable; changes are kept on this device"));
+})();
+</script>
+</body>
+</html>
